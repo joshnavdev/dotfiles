@@ -46,11 +46,17 @@ keymap.set("i", "<C-e>", "<C-o>$")
 -- Reload nvim config
 keymap.set("n", "<Leader>x", ":w<CR>:source %<CR>", opts)
 
--- Plenary
-keymap.set("n", "<leader>pt", "<Plug>PlenaryTestFile")
+-- Comments (native gc with ts-comments)
+keymap.set("n", "<leader>cc", "gcc", { remap = true, desc = "Comment Line" })
+keymap.set("x", "<leader>c", "gc", { remap = true, desc = "Comment Selection" })
 
--- Delete
-keymap.del("n", ",")
+-- LazyGit
+keymap.set("n", "<leader>lg", function()
+  Snacks.lazygit({ cwd = LazyVim.root.git() })
+end, mergeDesc("LazyGit"))
+
+-- Free "," to use it as the terminal prefix
+pcall(keymap.del, "n", ",")
 
 -- LSP: lowercase alias for Goto Implementation (LazyVim default is "gI")
 keymap.set("n", "gi", vim.lsp.buf.implementation, mergeDesc("Goto Implementation"))

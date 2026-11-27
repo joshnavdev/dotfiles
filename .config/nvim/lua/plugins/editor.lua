@@ -1,24 +1,80 @@
 return {
-  { "nvim-pack/nvim-spectre", enabled = false },
   {
-    "nvim-neo-tree/neo-tree.nvim",
+    "folke/snacks.nvim",
     opts = {
-      close_if_last_window = false,
-      window = {
-        mappings = {
-          ["i"] = "open_vsplit",
-          ["x"] = "open_split",
-          ["o"] = "open",
+      picker = {
+        win = {
+          -- <Tab> is the same key as <C-i> in most terminals: open in a vertical split
+          input = {
+            keys = {
+              ["<Tab>"] = { "edit_vsplit", mode = { "i", "n" } },
+              ["<C-x>"] = { "edit_split", mode = { "i", "n" } },
+              ["<C-v>"] = false,
+            },
+          },
+          list = {
+            keys = {
+              ["<Tab>"] = "edit_vsplit",
+              ["<C-x>"] = "edit_split",
+              ["<C-v>"] = false,
+            },
+          },
+        },
+        sources = {
+          explorer = {
+            hidden = true,
+            ignored = true,
+            win = {
+              list = {
+                keys = {
+                  ["i"] = "edit_vsplit",
+                  ["x"] = "edit_split",
+                  ["o"] = "confirm",
+                },
+              },
+            },
+          },
         },
       },
-      filesystem = {
-        follow_current_file = {
-          enable = true,
-        },
-        filtered_items = {
-          hide_dotfiles = false,
-          hide_gitignored = false,
-        },
+    },
+    keys = {
+      {
+        ",ti",
+        function()
+          Snacks.terminal(nil, { count = vim.v.count1, win = { position = "right", width = 0.5 } })
+        end,
+        desc = "Toggle Term Vertical",
+      },
+      {
+        ",tx",
+        function()
+          Snacks.terminal(nil, { count = vim.v.count1, win = { position = "bottom", height = 0.5 } })
+        end,
+        desc = "Toggle Term Horizontal",
+      },
+      {
+        ",tf",
+        function()
+          Snacks.terminal(nil, { count = vim.v.count1, win = { position = "float" } })
+        end,
+        desc = "Toggle Term Float",
+      },
+      { ",t", "<Cmd>close<CR>", mode = "t", desc = "Hide Term" },
+    },
+  },
+  {
+    "sindrets/diffview.nvim",
+    cmd = { "DiffviewOpen", "DiffviewClose", "DiffviewFileHistory", "DiffviewToggleFiles", "DiffviewFocusFiles" },
+    keys = {
+      { "<leader>gd", "<cmd>DiffviewOpen<cr>", desc = "Diffview Open" },
+      { "<leader>gD", "<cmd>DiffviewClose<cr>", desc = "Diffview Close" },
+      { "<leader>gh", "<cmd>DiffviewFileHistory %<cr>", desc = "File History (current)" },
+      { "<leader>gH", "<cmd>DiffviewFileHistory<cr>", desc = "Branch History" },
+    },
+    opts = {
+      enhanced_diff_hl = true,
+      view = {
+        merge_tool = { layout = "diff3_mixed" },
       },
     },
   },
@@ -34,24 +90,5 @@ return {
         desc = "Flash",
       },
     },
-  },
-  {
-    "nvim-telescope/telescope.nvim",
-    opts = function(_, opts)
-      local actions = require("telescope.actions")
-
-      opts.defaults.mappings = vim.tbl_extend("force", opts.defaults.mappings, {
-        n = {
-          ["q"] = actions.close,
-          ["<C-i>"] = actions.select_vertical,
-          ["<C-v>"] = actions.nop,
-        },
-        i = {
-          ["<Esc>"] = actions.close,
-          ["<C-i>"] = actions.select_vertical,
-          ["<C-v>"] = actions.nop,
-        },
-      })
-    end,
   },
 }
